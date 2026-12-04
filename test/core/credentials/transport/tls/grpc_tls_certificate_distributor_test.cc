@@ -660,15 +660,13 @@ TEST_F(GrpcTlsCertificateDistributorTest, SetKeyMaterialsInCallback) {
 
 TEST_F(GrpcTlsCertificateDistributorTest,
        WatchStatusCallbackUsesCurrentStateAfterConcurrentRegistration) {
-  class SignalWatcher final
-      : public grpc_tls_certificate_distributor::
-            TlsCertificatesWatcherInterface {
+  class SignalWatcher final : public grpc_tls_certificate_distributor::
+                                  TlsCertificatesWatcherInterface {
    public:
     explicit SignalWatcher(std::promise<void>* ready) : ready_(ready) {}
 
-    void OnCertificatesChanged(
-        std::shared_ptr<tsi::RootCertInfo>,
-        std::optional<KeyCertPairsOrSelector>) override {
+    void OnCertificatesChanged(std::shared_ptr<tsi::RootCertInfo>,
+                               std::optional<KeyCertPairsOrSelector>) override {
       if (ready_ != nullptr) ready_->set_value();
     }
 
@@ -712,9 +710,8 @@ TEST_F(GrpcTlsCertificateDistributorTest,
   EXPECT_THAT(GetCallbackQueue(),
               ::testing::ElementsAre(CallbackStatus(kCertName1, true, true)));
 
-  std::thread canceller([&] {
-    distributor_.CancelTlsCertificatesWatch(watcher_a_ptr);
-  });
+  std::thread canceller(
+      [&] { distributor_.CancelTlsCertificatesWatch(watcher_a_ptr); });
   ASSERT_EQ(cancel_callback_entered_future.wait_for(std::chrono::seconds(5)),
             std::future_status::ready);
 
